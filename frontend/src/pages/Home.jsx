@@ -4,6 +4,7 @@ import api from "../services/api";
 function Home() {
     const [status, setStatus] = useState("checking status");
 
+    const user = JSON.parse(localStorage.getItem("user") || "null"); // string to obj
     useEffect(() => {
         const checkApi = async () => {
             try{
@@ -20,7 +21,7 @@ function Home() {
   return (
     <main>
         <h1>Home page</h1>
-        <p>Status: {status} </p>
+        {(user?.name ? <p>User: {user.name}  </p> : <p>Status: {status}  </p>)}
     </main>
   )
 }
