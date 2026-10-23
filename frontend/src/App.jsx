@@ -7,6 +7,8 @@ import Login from "./pages/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Checkout from "./pages/Checkout";
 import MyOrders from "./pages/MyOrders";
+import Product from "./pages/Product";
+import ProductDetails from "./pages/ProductDetails";
 
 
 function App() {
@@ -20,6 +22,8 @@ function App() {
         <Route path="/test" element={<Test />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/products" element={<Product />} />
+        <Route path="/products/:id" element={<ProductDetails />} />
 
         <Route 
           path="/checkout"

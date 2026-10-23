@@ -43,5 +43,5 @@ userSchema.pre("save", async function () {
     this.password = await bcrypt.hash(this.password, salt);
 });
 
-const user = mongoose.model("User", userSchema)
-module.exports = user;
+const User = mongoose.model("User", userSchema)
+module.exports = User;

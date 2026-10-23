@@ -1,7 +1,7 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-const protect = async (req, res, next) => {
+const authenticate = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -37,6 +37,16 @@ const protect = async (req, res, next) => {
   }
 };
 
+const authorize = (...roles) => {
+  return (req, res, next) => {
+    if(!roles.includes(req.user.role)) {
+      return res.status(403).json({
+        message: "Access denied. Admin only.",
+      });
+    }
 
+    next();
+  };
+};
 
-module.exports = protect;
+module.exports = {authenticate, authorize};
