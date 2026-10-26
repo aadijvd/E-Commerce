@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
+import { useCart } from "../context/CartContext";
+
 
 function ProductCard({ product }) {
+  const { addToCart } = useCart();
   return (
     <>
       <div className="relative m-3 overflow-hidden rounded-xl bg-gray-100">
@@ -29,7 +32,7 @@ function ProductCard({ product }) {
 
         <div className="mt-4">
           <span className="text-xl font-extrabold text-gray-900">
-            Rs. {Number(product.price ?? 0).toLocaleString("en-PK")}
+            $ {Number(product.price ?? 0).toLocaleString("en-PK")}
           </span>
         </div>
 
@@ -41,12 +44,12 @@ function ProductCard({ product }) {
         </Link>
 
         <button
-          onClick={() => {
-            // Add your cart logic here
-          }}
-          className="mt-3 w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          type="button"
+            onClick={() => addToCart(product) }
+            disabled= {Number(product.stock) === 0}
+          className="mt-3 w-full cursor-pointer rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
         >
-          + Add to Cart
+          {Number(product.stock) === 0 ? "out os stock" : "+ Add to cart"}
         </button>
       </div>
     </>

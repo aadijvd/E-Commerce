@@ -1,9 +1,11 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
 
 function Header() {
   const { user, token, logout } = useAuth();
   const navigate = useNavigate();
+  const { cartCount } = useCart();
 
   // Active navigation link styling
   const navLinkClass = ({ isActive }) =>
@@ -51,14 +53,42 @@ function Header() {
           </NavLink>
 
           {isLoggedIn && (
-            <NavLink to="/my-order" className={navLinkClass}>
+            <NavLink to="/my-orders" className={navLinkClass}>
               My Orders
             </NavLink>
           )}
         </nav>
-        
+
         {/* Authentication Actions */}
         <div className="flex shrink-0 items-center gap-2">
+          <Link
+            to="/cart"
+            aria-label={`Shopping cart with ${cartCount} items`}
+            className="relative inline-flex items-center justify-center rounded-lg p-2 text-gray-600 transition hover:bg-blue-50 hover:text-blue-600"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+
+            {cartCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs font-bold text-white ring-2 ring-white">
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
+            )}
+          </Link>
           {isLoggedIn ? (
             <>
               {/* User Information */}

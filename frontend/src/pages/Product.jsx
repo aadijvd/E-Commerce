@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { getProducts } from "../services/productService";
 import ProductCard from "../components/ProductCard";
 
@@ -9,31 +9,48 @@ function Product() {
   const [error, setError] = useState("");
   const [category, setCategory] = useState("All");
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const data = await getProducts();
-        setProductData(data);
-      } catch (error) {
-        setError("unable to load products");
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchProducts = useCallback(async () => {
+    setLoading(true);
+    setError("");
 
-    fetchProducts();
+    try {
+      const data = await getProducts();
+      setProductData(data);
+    } catch (error) {
+      setError("Unable to load products. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const categories = ["All", "Electronics", "Fashion", "Accessories"];
-  const filteredProducts = productData.filter((product) => {
-    const matchesSearch = product.name
-      .toLowerCase()
-      .includes(search.toLowerCase());
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
 
-    const matchesCategory = category === "All" || product.category === category;
+  const categories = useMemo(
+    () => [
+      "All",
+      ...new Set(
+        productData.map((product) => product.category).filter(Boolean),
+      ),
+    ],
+    [productData],
+  );
 
-    return matchesSearch && matchesCategory;
-  });
+  const filteredProducts = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
+
+    return productData.filter((product) => {
+      const matchesSearch = (product.name ?? "")
+        .toLowerCase()
+        .includes(normalizedSearch);
+
+      const matchesCategory =
+        category === "All" || product.category === category;
+
+      return matchesSearch && matchesCategory;
+    });
+  }, [productData, search, category]);
 
   return (
     <div className="min-h-screen bg-gray-100 text-gray-800">
@@ -54,10 +71,13 @@ function Product() {
         >
           <p>{error}</p>
           <button
-            onClick={() => window.location.reload()}
-            className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-white"
+            onClick={fetchProducts}
+            disabled={loading}
+            className="mt-3 rounded-lg bg-red-600 px-4 py-2
+    text-white disabled:cursor-not-allowed
+    disabled:opacity-50"
           >
-            Try Again
+            {loading ? "Retrying..." : "Try Again"}
           </button>
         </div>
       )}
