@@ -2,12 +2,52 @@ const Product = require("../models/Product");
 
 const getProducts = async (req, res) => {
   try {
-    const prodcuts = await Product.find();
+    // getting vals from url
+    const keyword = req.query.keyword?.trim() || "";
+    const category = req.query.category?.trim() || "";
+    const requestedPage = Number.parseInt(req.query.page, 10);
+    const requestedLimit = Number.parseInt(req.query.limit, 10);
 
-    res.status(200).json(prodcuts);
+    // make sure the page/limit number is valid
+    const page =
+      Number.isNaN(requestedPage) || requestedPage < 1 ? 1 : requestedPage;
+    const limit =
+      Number.isNaN(requestedLimit) || requestedLimit < 1
+        ? 1
+        : Math.min(requestedLimit, 100); // restrict limit to 100 products
+
+    const filter = {};
+
+    if (keyword) {
+      filter.name = { $regex: keyword, $options: "i" }; // i for case-insensitive
+    }
+    if (category) {
+      filter.category = category;
+    }
+
+    const totalProducts = await Product.countDocuments(filter);
+    const totalPages = Math.max(1, Math.ceil(totalProducts / limit));
+    const currentPage = Math.min(page, totalPages);
+
+    const products = await Product.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((currentPage - 1) * limit)
+      .limit(limit);
+
+    // categories comes from all existing products not from current page
+    const categories = await Product.distinct("category");
+
+    res.json({
+      products,
+      currentPage,
+      totalPages,
+      totalProducts,
+      categories,
+    });
   } catch (err) {
+    console.error("Error fetching products:", err);
     res.status(500).json({
-      message: "my server error",
+      message: "Could not fetch products",
     });
   }
 };

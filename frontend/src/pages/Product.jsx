@@ -1,57 +1,112 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import { getProducts } from "../services/productService";
 import ProductCard from "../components/ProductCard";
 
-function Product() {
-  const [productData, setProductData] = useState([]);
-  const [search, setSearch] = useState("");
+function Product() {  
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [productData, setProductData] = useState({
+    products: [],
+    categories: [],
+  });
+
+  const [search, setSearch] = useState(searchParams.get("keyword") ?? "");
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
+  const [category, setCategory] = useState(
+    searchParams.get("category") ?? "All",
+  );
+  const [page, setPage] = useState(
+    Math.max(1, Number(searchParams.get("page")) || 1),
+  );
+  const [pagination, setPagination] = useState({
+    currentPage: 1,
+    totalPages: 1,
+    totalProducts: 0,
+  });
+  const limit = 6;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [category, setCategory] = useState("All");
-
-  const fetchProducts = useCallback(async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const data = await getProducts();
-      setProductData(data);
-    } catch (error) {
-      setError("Unable to load products. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
   useEffect(() => {
+    let cancelled = false;
+
+    const fetchProducts = async () => {
+      setLoading(true);
+      setError("");
+
+      try {
+        const data = await getProducts({
+          keyword: debouncedSearch,
+          category: category === "All" ? "" : category,
+          page,
+          limit,
+        });
+
+        if (cancelled) return;
+
+        setProductData({
+          products: data.products,
+          categories: data.categories,
+        });
+
+        setPagination({
+          currentPage: data.currentPage,
+          totalPages: data.totalPages,
+          totalProducts: data.totalProducts,
+        });
+      } catch (err) {
+        if (!cancelled) {
+          console.error("Failed to fetch products:", err);
+          setError("Unable to load products. Please try again.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
     fetchProducts();
-  }, [fetchProducts]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedSearch, category, page]);
 
   const categories = useMemo(
-    () => [
-      "All",
-      ...new Set(
-        productData.map((product) => product.category).filter(Boolean),
-      ),
-    ],
-    [productData],
+    () => ["All", ...productData.categories.filter(Boolean)],
+    [productData.categories],
   );
 
-  const filteredProducts = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
+  // Synchronize the URL when filters change
+  useEffect(() => {
+    const params = new URLSearchParams();
 
-    return productData.filter((product) => {
-      const matchesSearch = (product.name ?? "")
-        .toLowerCase()
-        .includes(normalizedSearch);
+    if (search.trim()) {
+      params.set("keyword", search.trim());
+    }
 
-      const matchesCategory =
-        category === "All" || product.category === category;
+    if (category !== "All") {
+      params.set("category", category);
+    }
 
-      return matchesSearch && matchesCategory;
-    });
-  }, [productData, search, category]);
+    if (page > 1) {
+      params.set("page", String(page));
+    }
 
+    setSearchParams(params, { replace: true });
+  }, [search, category, page, setSearchParams]);
+
+  // debounced
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [search]);
   return (
     <div className="min-h-screen bg-gray-100 text-gray-800">
       {/* Loading State */}
@@ -71,7 +126,7 @@ function Product() {
         >
           <p>{error}</p>
           <button
-            onClick={fetchProducts}
+            // onClick={fetchProducts}
             disabled={loading}
             className="mt-3 rounded-lg bg-red-600 px-4 py-2
     text-white disabled:cursor-not-allowed
@@ -138,7 +193,10 @@ function Product() {
                 type="search"
                 placeholder="Search products..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
                 className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 lg:max-w-sm"
               />
 
@@ -146,7 +204,10 @@ function Product() {
                 {categories.map((item) => (
                   <button
                     key={item}
-                    onClick={() => setCategory(item)}
+                    onClick={() => {
+                      setCategory(item);
+                      setPage(1);
+                    }}
                     className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
                       category === item
                         ? "bg-blue-600 text-white shadow-md"
@@ -165,7 +226,7 @@ function Product() {
             id="products"
             className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           >
-            {filteredProducts.map((product) => (
+            {productData.products.map((product) => (
               <article
                 key={product._id}
                 className="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
@@ -175,8 +236,39 @@ function Product() {
             ))}
           </section>
 
+          {/* Pagination */}
+          <div className="mt-8 flex items-center justify-center gap-4">
+            <button
+              onClick={() => setPage((prev) => prev - 1)}
+              disabled={pagination.currentPage <= 1 || loading}
+              className="rounded-lg bg-blue-600 px-4 py-2 text-white
+      disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Previous
+            </button>
+
+            <span className="font-medium">
+              Page {pagination.currentPage} of {pagination.totalPages}
+            </span>
+
+            <button
+              onClick={() => setPage((prev) => prev + 1)}
+              disabled={
+                pagination.currentPage >= pagination.totalPages || loading
+              }
+              className="rounded-lg bg-blue-600 px-4 py-2 text-white
+      disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+
+          <p className="mt-3 text-center text-sm text-gray-500">
+            Total products: {pagination.totalProducts}
+          </p>
+
           {/* if server dont have data */}
-          {filteredProducts.length === 0 && (
+          {productData.products.length === 0 && (
             <div className="rounded-2xl border border-gray-200 bg-white px-5 py-16 text-center">
               <h3 className="text-xl font-bold">No products found</h3>
               <p className="mt-2 text-gray-500">
