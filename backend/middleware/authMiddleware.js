@@ -31,6 +31,7 @@ const authenticate = async (req, res, next) => {
 
     next();
   } catch (err) {
+    console.error("Authentication Error:", err.message);
     return res.status(401).json({
       message: "User is not authorized",
     });

@@ -10,10 +10,15 @@ import MyOrders from "./pages/MyOrders";
 import Product from "./pages/Product";
 import ProductDetails from "./pages/ProductDetails";
 import Cart from "./pages/Cart";
-
+import AdminRoute from "./components/AdminRoute";
+import AdminLayout from "./components/layout/AdminLayout";
+import AdminAddProduct from "./pages/admin/AdminAddProduct";
+import Dashboard from "./pages/admin/Dashboard";
+import AdminProducts from "./pages/admin/AdminProducts";
+import EditProduct from "./pages/admin/EditProduct";
+import AdminOrders from "./pages/admin/AdminOrders";
 
 function App() {
-
   return (
     <>
       <Header />
@@ -27,7 +32,7 @@ function App() {
         <Route path="/products/:id" element={<ProductDetails />} />
         <Route path="/cart" element={<Cart />} />
 
-        <Route 
+        <Route
           path="/checkout"
           element={
             <ProtectedRoute>
@@ -35,7 +40,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        <Route 
+        <Route
           path="/my-orders"
           element={
             <ProtectedRoute>
@@ -43,9 +48,22 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        {/* admin route */}
+        <Route element={<AdminRoute />}>
+          <Route path="/admin-dashboard" element={<AdminLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="products" element={<AdminProducts />} />
+            <Route path="products/add" element={<AdminAddProduct />} />
+            <Route path="products/edit/:id" element={<EditProduct />} />
+
+
+            <Route path="orders" element={<AdminOrders />} />
+          </Route>
+        </Route>
       </Routes>
     </>
-  )
+  );
 }
 
-export default App
+export default App;

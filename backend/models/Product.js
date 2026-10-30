@@ -26,6 +26,7 @@ const productSchema = mongoose.Schema(
     image: {
         type: String,
         default: "",
+        trim: true,
     },
     stock: {
         type: Number,

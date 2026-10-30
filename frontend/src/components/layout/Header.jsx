@@ -52,9 +52,13 @@ function Header() {
             Products
           </NavLink>
 
+          {/* user/admin */}
           {isLoggedIn && (
-            <NavLink to="/my-orders" className={navLinkClass}>
-              My Orders
+            <NavLink
+              to={user?.role === "admin" ? "/admin-dashboard" : "/my-orders"}
+              className={navLinkClass}
+            >
+              {user?.role === "admin" ? "Dashboard" : "My Orders"}
             </NavLink>
           )}
         </nav>

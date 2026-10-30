@@ -64,6 +64,55 @@ const getProductById = async (req, res) => {
   res.status(200).json(product);
 };
 
+// admin control
+const createProduct = async (req, res) => {
+  try {
+    const { name, description, price, category, image, stock } =
+      req.body;
+    if (
+      !name ||
+      !description ||
+      price === undefined ||
+      !category ||
+      !image ||
+      stock === undefined
+    ) {
+      return res.status(400).json({ message: "Please fill all fields" });
+    }
+
+    const numericPrice = Number(price);
+    const numericStock = Number(stock);
+
+    if (
+      !Number.isFinite(numericPrice) ||
+      numericPrice < 0 ||
+      !Number.isInteger(numericStock) ||
+      numericStock < 0
+    ) {
+      return res.status(400).json({ message: "Please put a valid price or stock" });
+    }
+
+
+    const product = await Product.create({
+      name,
+      description,
+      price: numericPrice,
+      category,
+      image,
+      stock: numericStock,      
+    });
+
+    res.status(201).json(product);
+
+
+  } catch (err) {
+    console.error("server side error ", err);
+
+    res.status(500).json({ message: "could not create product" });
+  }
+};
+
+
 const updateProduct = async (req, res) => {
   try {
     // fetch document
@@ -120,6 +169,7 @@ const deleteProduct = async (req, res) => {
 module.exports = {
   getProducts,
   getProductById,
+  createProduct,
   updateProduct,
   deleteProduct,
 };

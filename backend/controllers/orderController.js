@@ -85,4 +85,51 @@ const getOrders = async (req, res) => {
   }
 };
 
-module.exports = { createOrder, getOrders };
+
+// admin
+const getAllOrders = async (req, res) => {
+    try{
+        const orders = await Order.find({})
+        .populate("user", "name email")
+        .sort({ createdAt: -1 });
+        res.status(200).json(orders);
+    }catch(err){
+        console.error("server error: ", err);
+        res.status(500).json({ message: "my server error" });
+    }
+};
+
+const updateOrderStatus = async (req, res) => {
+    try{
+        const allowedStatus = ["Pending", "Processing", "Shipped", "Delivered"];
+        const { status } = req.body;
+
+        // validation
+        if(!allowedStatus.includes(status)) {
+            return res.status(400).json({
+                message: "please select a valid order status",
+            });
+        }
+
+        const order = await Order.findById(req.params.id);
+        if(!order) {
+            return res.status(404).json({
+                message: "Order not found",
+            });
+        }
+
+        order.orderStatus = status;
+        const updateOrder = await order.save();
+
+        return res.json(updateOrder);
+
+
+    }catch(err) {
+        console.error("server error: ", err);
+        res.status(500).json({
+            message: "my server error",
+        });
+    }
+}
+
+module.exports = { createOrder, getOrders, getAllOrders, updateOrderStatus };

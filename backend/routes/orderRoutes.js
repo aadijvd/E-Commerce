@@ -1,11 +1,15 @@
 const express = require("express");
-const { authenticate } = require("../middleware/authMiddleware");
-const { createOrder, getOrders } = require("../controllers/orderController");
+const { authenticate, authorize } = require("../middleware/authMiddleware");
+const { createOrder, getOrders, getAllOrders, updateOrderStatus } = require("../controllers/orderController");
 
 const router = express.Router();
 
 
 router.post("/", authenticate, createOrder);
 router.get("/", authenticate, getOrders);
+
+
+router.get("/all-orders", authenticate, authorize("admin"), getAllOrders);
+router.put("/:id/status", authenticate, authorize("admin"), updateOrderStatus);
 
 module.exports = router;

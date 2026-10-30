@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { getOrders } from "../services/orderService";
 
 function formatPrice(price) {
-  return `Rs. ${Number(price ?? 0).toLocaleString("en-PK", {
+  return `$ ${Number(price ?? 0).toLocaleString("en-PK", {
     maximumFractionDigits: 2,
   })}`;
 }
