@@ -14,6 +14,9 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.get("/", (req, res) => {
+  res.json({ message: "site is running..." });
+});
 
 app.use("/api/users", authRoutes);
 app.use("/api/products", productRoutes);
@@ -24,8 +27,12 @@ app.use(notFound);
 app.use(errorHandler);
 
 
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
-});
+  });
+}
+
+// vercel uses this export for serverless deployment
+module.exports = app;
