@@ -16,4 +16,9 @@ const deleteProduct = async (id) => {
   return response.data;
 };
 
-export { createProduct, updateProduct, deleteProduct };
+const getDescription = async (productData) => {
+  const response = await api.post("/products/generate-description", productData);
+  return response.data;
+};
+
+export { createProduct, updateProduct, deleteProduct, getDescription };

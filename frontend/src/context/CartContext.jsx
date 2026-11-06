@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useMemo } from "react";
 
 const CartContext = createContext();
 
@@ -52,15 +52,15 @@ export function CartProvider({ children }) {
   }
 
   function removeFromCart(productId) {
-    setCartItems((currentItems) => 
-      currentItems.filter((item) => item._id !== productId)
+    setCartItems((currentItems) =>
+      currentItems.filter((item) => item._id !== productId),
     );
   }
 
   function updateQty(productId, newQty) {
     const requestedQty = Number(newQty);
 
-    setCartItems((currentItems) => 
+    setCartItems((currentItems) =>
       currentItems.map((item) => {
         if (item._id !== productId) return item;
 
@@ -71,7 +71,7 @@ export function CartProvider({ children }) {
           ...item,
           quantity: Math.min(Math.max(safeQty, 1), maxQty),
         };
-      })
+      }),
     );
   }
 
@@ -81,10 +81,13 @@ export function CartProvider({ children }) {
 
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
 
-  const cartTotal = cartItems.reduce(
-    (total, item) => total + Number(item.price) * item.quantity,
-    0,
-  );
+  
+  const cartTotal = useMemo(() => {
+    return cartItems.reduce(
+      (total, item) => total + Number(item.price) * item.quantity,
+      0,
+    );
+  }, [cartItems]);
 
   return (
     <CartContext.Provider
@@ -103,13 +106,12 @@ export function CartProvider({ children }) {
   );
 }
 
-
 export function useCart() {
-    const context = useContext(CartContext);
+  const context = useContext(CartContext);
 
-    if(!context) {
-        throw new Error("useCart must be used inside CartProvider")
-    }
+  if (!context) {
+    throw new Error("useCart must be used inside CartProvider");
+  }
 
-    return context;
+  return context;
 }

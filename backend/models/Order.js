@@ -72,5 +72,11 @@ const orderSchema = mongoose.Schema(
   },
 );
 
+// index user's order (newest first)
+orderSchema.index({ user: 1, createdAt: -1 });
+
+// index admin page orders newest first
+orderSchema.index({ createdAt: -1 });
+
 const Order = mongoose.model("Order", orderSchema);
 module.exports = Order;

@@ -1,5 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import Header from "./components/layout/Header";
+import Footer from "./components/layout/Footer";
 import Home from "./pages/Home";
 import Test from "./pages/Test";
 import Register from "./pages/Register";
@@ -62,6 +63,10 @@ function App() {
           </Route>
         </Route>
       </Routes>
+
+
+
+      <Footer />
     </>
   );
 }

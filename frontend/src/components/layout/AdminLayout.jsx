@@ -15,12 +15,6 @@ function AdminLayout() {
 
       {/* Sidebar */}
       <aside className="w-full bg-white shadow-md md:min-h-screen md:w-64">
-        <div className="border-b p-6">
-          <Link to="/dashboard"
-            className="text-2xl font-extrabold text-blue-600">
-            Shop Admin
-          </Link>
-        </div>
 
         <nav className="space-y-2 p-4">
           {menuItems.map((item) => (

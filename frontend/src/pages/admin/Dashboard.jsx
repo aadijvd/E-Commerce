@@ -35,17 +35,16 @@ function Dashboard() {
 
         if (cancelled) return;
 
-        // Adjust these according to your API response structure
+        
         const products = productData.products ?? [];
         const orders = orderData.orders ?? orderData ?? [];
-
+        
         const revenue = orders
-          .filter((order) => order.status === "delivered")
+          .filter((order) => order.orderStatus === "Delivered")
           .reduce(
-            (total, order) => total + Number(order.totalAmount || 0),
+            (total, order) => total + Number(order.totalPrice || 10),
             0
           );
-
         setStats({
           products: productData.total ?? products.length,
           orders: orderData.total ?? orders.length,
@@ -284,7 +283,7 @@ function Dashboard() {
                     </td>
 
                     <td className="whitespace-nowrap px-6 py-4 font-semibold text-gray-800">
-                      ${Number(order.totalAmount || 0).toLocaleString()}
+                      ${Number(order.totalPrice || 0).toLocaleString()}
                     </td>
 
                     <td className="whitespace-nowrap px-6 py-4">

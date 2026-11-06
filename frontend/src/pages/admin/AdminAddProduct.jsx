@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { createProduct } from "../../services/adminProductService";
+import {
+  createProduct,
+  getDescription,
+} from "../../services/adminProductService";
 
 const initialForm = {
   name: "",
@@ -13,6 +16,7 @@ const initialForm = {
 
 const AdminAddProduct = () => {
   const [productData, setProductData] = useState(initialForm);
+  const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -81,6 +85,38 @@ const AdminAddProduct = () => {
       );
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const generateDescription = async () => {
+    if (!productData.name.trim() || !productData.category.trim()) {
+      setError("Please enter product name and category first.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await getDescription({
+        name: productData.name,
+        category: productData.category,
+        price: productData.price,
+      });
+
+      setProductData((prev) => ({
+        ...prev,
+        description: data.description,
+      }));
+    } catch (error) {
+      console.error("Failed to generate description:", error);
+
+      setError(
+        error.response?.data?.message ||
+          "Failed to generate description. Please try again.",
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -230,13 +266,33 @@ const AdminAddProduct = () => {
                   name="description"
                   value={productData.description}
                   onChange={handleChange}
-                  placeholder="Describe the product, its features, and what makes it special..."
+                  placeholder="Describe the product, you can also get this by providing name and category and clicking the button below."
                   rows={5}
                   maxLength={2000}
                   required
                   disabled={submitting}
                   className="w-full resize-y rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-50 disabled:opacity-60"
                 />
+                <button
+                  type="button"
+                  onClick={generateDescription}
+                  disabled={
+                    loading ||
+                    submitting ||
+                    !productData.name.trim() ||
+                    !productData.category.trim()
+                  }
+                  className="mt-2 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {loading ? (
+                    <>
+                      <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>✨ Generate with AI</>
+                  )}
+                </button>
               </div>
 
               {/* Category */}

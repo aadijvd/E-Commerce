@@ -3,8 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { getProducts } from "../services/productService";
 import ProductCard from "../components/ProductCard";
 
-function Product() {  
-
+function Product() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [productData, setProductData] = useState({
@@ -109,15 +108,6 @@ function Product() {
   }, [search]);
   return (
     <div className="min-h-screen bg-gray-100 text-gray-800">
-      {/* Loading State */}
-      {loading && (
-        <div className="py-12 text-center" role="status">
-          <p className="text-lg font-semibold text-gray-600">
-            Loading products...
-          </p>
-        </div>
-      )}
-
       {/* Error State */}
       {!loading && error && (
         <div
@@ -137,7 +127,7 @@ function Product() {
         </div>
       )}
 
-      {!loading && !error && (
+      {!error && (
         <main className="mx-auto max-w-7xl px-5 py-10">
           {/* Hero */}
           <section className="relative overflow-hidden rounded-3xl bg-blue-600 px-7 py-14 text-white shadow-xl sm:px-12 sm:py-16">
@@ -226,14 +216,20 @@ function Product() {
             id="products"
             className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           >
-            {productData.products.map((product) => (
-              <article
-                key={product._id}
-                className="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
-              >
-                <ProductCard product={product} />
-              </article>
-            ))}
+            {loading ? (
+              <p className="col-span-full py-10 text-center text-gray-500">
+                Loading products...
+              </p>
+            ) : (
+              productData.products.map((product) => (
+                <article
+                  key={product._id}
+                  className="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                >
+                  <ProductCard product={product} />
+                </article>
+              ))
+            )}
           </section>
 
           {/* Pagination */}

@@ -1,4 +1,5 @@
 const Product = require("../models/Product");
+const { generateProductDescription } = require("../services/geminiService");
 
 const getProducts = async (req, res) => {
   try {
@@ -32,7 +33,8 @@ const getProducts = async (req, res) => {
     const products = await Product.find(filter)
       .sort({ createdAt: -1 })
       .skip((currentPage - 1) * limit)
-      .limit(limit);
+      .limit(limit)
+      .lean(); // lean() for better performance when you don't need Mongoose documents
 
     // categories comes from all existing products not from current page
     const categories = await Product.distinct("category");
@@ -53,7 +55,7 @@ const getProducts = async (req, res) => {
 };
 
 const getProductById = async (req, res) => {
-  const product = await Product.findById(req.params.id);
+  const product = await Product.findById(req.params.id).lean(); // lean for better performance
 
   if (!product) {
     res.status(404).json({
@@ -67,8 +69,7 @@ const getProductById = async (req, res) => {
 // admin control
 const createProduct = async (req, res) => {
   try {
-    const { name, description, price, category, image, stock } =
-      req.body;
+    const { name, description, price, category, image, stock } = req.body;
     if (
       !name ||
       !description ||
@@ -89,9 +90,10 @@ const createProduct = async (req, res) => {
       !Number.isInteger(numericStock) ||
       numericStock < 0
     ) {
-      return res.status(400).json({ message: "Please put a valid price or stock" });
+      return res
+        .status(400)
+        .json({ message: "Please put a valid price or stock" });
     }
-
 
     const product = await Product.create({
       name,
@@ -99,19 +101,16 @@ const createProduct = async (req, res) => {
       price: numericPrice,
       category,
       image,
-      stock: numericStock,      
+      stock: numericStock,
     });
 
     res.status(201).json(product);
-
-
   } catch (err) {
     console.error("server side error ", err);
 
     res.status(500).json({ message: "could not create product" });
   }
 };
-
 
 const updateProduct = async (req, res) => {
   try {
@@ -166,10 +165,33 @@ const deleteProduct = async (req, res) => {
   }
 };
 
+const generateDescription = async (req, res) => {
+  try {
+    const { name, category, price } = req.body;
+    if (!name?.trim() || !category?.trim()) {
+      return res.status(400).json({ message: "Please provide name, category" });
+    }
+    const numericPrice = Number(price);
+    if (!Number.isFinite(numericPrice) || numericPrice < 0) {
+      return res.status(400).json({ message: "Please provide a valid price" });
+    }
+
+    const description = await generateProductDescription({
+      name: name.trim(),
+      category: category.trim(),
+      price: numericPrice,
+    });
+    res.status(200).json({ description });
+  } catch (err) {
+    console.error("Error generating description:", err);
+    res.status(500).json({ message: "Failed to generate product description" });
+  }
+};
 module.exports = {
   getProducts,
   getProductById,
   createProduct,
   updateProduct,
   deleteProduct,
+  generateDescription,
 };

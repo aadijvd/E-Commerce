@@ -19,4 +19,23 @@ api.interceptors.request.use(
     }
 );
 
+// RESPONSE INTERCEPTOR (handle expired token)
+api.interceptors.response.use(
+    (response) => {
+        return response;
+    },
+    (error) => {
+
+        if (error.response?.status === 401) {
+
+            localStorage.removeItem("token");
+
+            // Redirect user to login
+            window.location.href = "/login";
+        }
+
+        return Promise.reject(error);
+    }
+);
+
 export default api;

@@ -40,6 +40,13 @@ const productSchema = mongoose.Schema(
   },
 );
 
+// index for category field (newest first)
+productSchema.index({ category: 1, createdAt: -1 });
+
+// index for unfiltered product list (newest first)
+productSchema.index({ createdAt: -1 });
+
+
 
 const Product = mongoose.model("Product", productSchema)
 module.exports = Product;

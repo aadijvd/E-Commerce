@@ -59,7 +59,6 @@ const createOrder = async (req, res, next) => {
             paymentMethod: paymentMethod || "Cash On Delivery",
             itemsPrice,
             totalPrice: itemsPrice,
-            orderStatus: "pending",
         });
 
         res.status(201).json({
