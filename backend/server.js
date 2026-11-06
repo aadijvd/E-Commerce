@@ -18,19 +18,6 @@ app.get("/", (req, res) => {
   res.json({ message: "site is running..." });
 });
 
-//debugger
-app.use(async (req, res, next) => {
-  try {
-    await connectDB();
-    next();
-  } catch (error) {
-    console.error("Database connection failed:", error.message);
-
-    res.status(503).json({
-      message: "Database connection failed",
-    });
-  }
-});
 
 
 
