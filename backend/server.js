@@ -12,7 +12,13 @@ connectDB();
 
 const app = express();
 
-app.use(cors());
+const corsOptions = {
+  origin: [
+    "https://e-commerce-grpo89bqj-aadijvd-3461.vercel.app",
+  ],
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 app.get("/", (req, res) => {
   res.json({ message: "site is running..." });
