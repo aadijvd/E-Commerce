@@ -12,10 +12,17 @@ connectDB();
 
 const app = express();
 
+const defaultCorsOrigins = [
+  "https://e-commerce-aadijvd-3461.vercel.app",
+  "https://e-commerce-grpo89bqj-aadijvd-3461.vercel.app",
+];
+const corsOrigins = (process.env.CORS_ORIGINS || defaultCorsOrigins.join(","))
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
 const corsOptions = {
-  origin: [
-    "https://e-commerce-grpo89bqj-aadijvd-3461.vercel.app",
-  ],
+  origin: corsOrigins,
 };
 
 app.use(cors(corsOptions));
