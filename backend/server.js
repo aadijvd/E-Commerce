@@ -8,18 +8,17 @@ const productRoutes = require("./routes/productRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 
-connectDB();
-
 const app = express();
 
 const defaultCorsOrigins = [
   "https://e-commerce-aadijvd-3461.vercel.app",
   "https://e-commerce-grpo89bqj-aadijvd-3461.vercel.app",
 ];
-const corsOrigins = (process.env.CORS_ORIGINS || defaultCorsOrigins.join(","))
+const configuredCorsOrigins = (process.env.CORS_ORIGINS || "")
   .split(",")
   .map((origin) => origin.trim().replace(/\/+$/, ""))
   .filter(Boolean);
+const corsOrigins = [...new Set([...defaultCorsOrigins, ...configuredCorsOrigins])];
 
 const corsOptions = {
   origin: corsOrigins,
@@ -31,8 +30,14 @@ app.get("/", (req, res) => {
   res.json({ message: "site is running..." });
 });
 
-
-
+app.use("/api", async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch {
+    res.status(503).json({ message: "Database unavailable" });
+  }
+});
 
 app.use("/api/users", authRoutes);
 app.use("/api/products", productRoutes);
