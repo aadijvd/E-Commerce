@@ -2,8 +2,8 @@
 
 A full-stack e-commerce platform built with a **React + Vite** frontend and a **Node.js / Express** MVC backend, deployed on Vercel.
 
-🌐 **Live Demo:** [e-commerce-8piy.vercel.app](https://vercel.app)
-
+⚙️ **Live Backend API:** [e-commerce-8piy.vercel.app](https://vercel.app)
+🌐 **Live Storefront (Frontend):**  https://e-commerce-aadijvd-3461.vercel.app/
 ---
 
 ## ✨ Key Features
